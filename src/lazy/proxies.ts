@@ -1,4 +1,5 @@
-import { createMcpToolDefinition, type McpToolDefinitionOptions } from "@deepseek-ai/dsh-mcp-client";
+import type { McpToolDefinitionOptions } from "@deepseek-ai/dsh-mcp-client";
+import { mcpClientFor } from "../mcp-client-compat.js";
 import type { Context } from "@deepseek-ai/cordis";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -138,13 +139,15 @@ export function registerLazyTools(ctx: Context, resolve: (agent: unknown) => Pro
       }) satisfies ToolCall
     }
   ];
+  const tools = (ctx as any).tools;
+  const { createMcpToolDefinition } = mcpClientFor(tools);
   try {
     for (const definition of definitions) {
       const { $schema, ...inputSchema } = z.toJSONSchema(definition.schema, {
         target: "draft-7",
         override: ({ jsonSchema }) => { delete jsonSchema.propertyNames; }
       });
-      disposers.push(ctx.tools.register(createMcpToolDefinition(ctx, {
+      disposers.push(tools.register(createMcpToolDefinition(ctx as any, {
         name: definition.name,
         rawName: definition.name,
         description: definition.description,

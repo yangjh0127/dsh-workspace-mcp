@@ -96,7 +96,15 @@ export function apply(ctx: Context): void {
       settingsTab: {
         // No shell around the panel, so no back button: the settings panel's own
         // close button is the way out.
-        attach: () => slots.inject("settings.plugins.tab", () => slots.register(registrations.settingsTab, McpPanel))
+        attach: () => {
+          const legacyTab = { ...registrations.settingsTab, name: "settings.plugins.tab" };
+          const current = slots.inject(registrations.settingsTab.name, () => slots.register(registrations.settingsTab, McpPanel));
+          const legacy = slots.inject(legacyTab.name, () => slots.register(legacyTab, McpPanel));
+          return () => {
+            current();
+            legacy();
+          };
+        }
       }
     }
   });

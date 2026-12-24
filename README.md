@@ -4,14 +4,14 @@ English | [简体中文](docs/README.zh.md)
 
 DSH Workspace MCP loads MCP servers from your workspace configuration and makes their tools available to sessions opened in that workspace. Discovered workspaces stay mounted while the plugin runs, so switching workspaces keeps existing connections alive.
 
-Requires DeepSeek Harness `0.2.2-rc.1` or later in the `0.2` series, plus Git, Node.js, and pnpm. [Download DeepSeek Harness](https://www.deepseek.com/harness/)
+Requires DeepSeek Harness `0.2.2-rc.5` or `0.3.0-rc.5`, plus Git, Node.js, and pnpm. [Download DeepSeek Harness](https://www.deepseek.com/harness/)
 
 ## Install
 
 Install from GitHub. pnpm downloads the source and builds the loader and MCP Manager UI together.
 
 ```powershell
-dsh plugin --profile web add github:yangjh0127/dsh-workspace-mcp#main
+dsh plugin --profile web add github:yangjh0127/dsh-workspace-mcp#release/v0.13.0
 ```
 
 If pnpm blocks the build, add the exact key from its error under `allowBuilds` in the profile's `pnpm-workspace.yaml`, then rerun the command.

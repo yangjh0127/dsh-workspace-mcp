@@ -44,7 +44,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { access, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import type { Context } from "@deepseek-ai/cordis";
-import * as mcpClient from "@deepseek-ai/dsh-mcp-client";
+import { mcpClientFor } from "./mcp-client-compat.js";
 import { PROJECT_MCP_UPDATED_EVENT } from "./service.js";
 import { extractManagedRows, readPatchFile, updateManagedRows, withPatchLock, MCP_PLUGIN_NAME, type PatchRow } from "./mcp-file.js";
 import {
@@ -95,7 +95,7 @@ import {
   type McpScopeInfo,
   type McpServerView
 } from "./model.js";
-import { mcpToolBudgetStats, mcpToolCount, parseToolBudgetWarn, schemaToolId } from "./status.js";
+import { mcpToolBudgetStats, mcpToolCount, parseToolBudgetWarn, registeredToolSchemas, schemaToolId } from "./status.js";
 import { LazyConnections } from "./lazy/connection.js";
 import { LAZY_TOOL_NAMES, registerLazyTools, type LazyMount } from "./lazy/proxies.js";
 
@@ -2258,7 +2258,7 @@ export class ProjectMcpRegistry {
     }
     let fiber: any;
     try {
-      fiber = this.ctx.plugin(mcpClient as any, built.config);
+      fiber = this.ctx.plugin(mcpClientFor(this.ctx.tools) as any, built.config);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await container.diag({ kind: "plugin-throw", effectiveName, error: message });
@@ -2645,7 +2645,7 @@ export class ProjectMcpRegistry {
   /** 宿主工具层当前注册的全部工具 id；取不到时按空集（本轮不新增限制，下次 sweep 补）。 */
   private registeredToolIds(): string[] {
     try {
-      return (this.ctx.tools?.schemas?.() ?? []).map((schema: any) => schemaToolId(schema)).filter((id: string) => id !== "");
+      return registeredToolSchemas(this.ctx.tools).map((schema: any) => schemaToolId(schema)).filter((id: string) => id !== "");
     } catch {
       return [];
     }

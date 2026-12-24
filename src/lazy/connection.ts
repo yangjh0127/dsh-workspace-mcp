@@ -1,5 +1,5 @@
 import { scrubbedParentEnv } from "@deepseek-ai/dsh-subprocess";
-import type { Config } from "@deepseek-ai/dsh-mcp-client";
+import type { OfficialMcpConfigInput } from "../model.js";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { createRequire } from "node:module";
@@ -43,7 +43,7 @@ export class LazyServer {
   private disposed = false;
   private disposal?: Promise<void>;
 
-  constructor(private readonly config: Config) {}
+  constructor(private readonly config: OfficialMcpConfigInput) {}
 
   get isActivated(): boolean { return this.activated; }
 
@@ -181,7 +181,7 @@ export class LazyConnections {
   private readonly closing = new Set<Promise<void>>();
   private disposal?: Promise<void>;
 
-  constructor(private readonly config: Config) {}
+  constructor(private readonly config: OfficialMcpConfigInput) {}
 
   forSession(id: string, activate: boolean): LazyServer | undefined {
     if (this.disposal !== undefined) return undefined;

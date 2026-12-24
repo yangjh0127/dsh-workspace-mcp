@@ -1536,6 +1536,8 @@ try {
     await mkdir(projBgt, { recursive: true });
     await writeManagedRows(projectMcpFile(projBgt), [stdioRow("heavy")], { createIfMissing: true });
     const ctxBgt = fakeCtx();
+    ctxBgt.tools.getAll = ctxBgt.tools.schemas;
+    delete ctxBgt.tools.schemas;
     const warnsBgt = [];
     ctxBgt.logger.warn = (msg) => { warnsBgt.push(String(msg)); };
     const registryBgt = new ProjectMcpRegistry(ctxBgt, {

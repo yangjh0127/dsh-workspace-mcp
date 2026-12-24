@@ -556,8 +556,15 @@ function instructionBytesField(input: McpServerInput): { maxInstructionBytes?: n
   return input.maxInstructionBytes === undefined ? {} : { maxInstructionBytes: input.maxInstructionBytes };
 }
 
-/** 面板输入 → 官方 @deepseek-ai/dsh-mcp-client 配置。 */
-export function toOfficialConfig(input: McpServerInput): import("@deepseek-ai/dsh-mcp-client").Config & Record<string, unknown> {
+type ClientConfig = import("@deepseek-ai/dsh-mcp-client").Config;
+type ClientConfigInput<T extends ClientConfig = ClientConfig> = T extends ClientConfig
+  ? Omit<T, "closeTimeoutMs" | "expandTemplates" | "toolLoading" | "catalogDescriptionMaxLength">
+  : never;
+
+export type OfficialMcpConfigInput = ClientConfigInput & Record<string, unknown>;
+
+/** 面板输入 → 官方客户端的配置输入，运行时默认值由客户端 schema 填充。 */
+export function toOfficialConfig(input: McpServerInput): OfficialMcpConfigInput {
   const common = {
     serverName: input.serverName,
     toolCallTimeoutMs: input.toolCallTimeoutMs,

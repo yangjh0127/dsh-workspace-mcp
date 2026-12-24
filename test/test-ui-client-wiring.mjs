@@ -61,7 +61,7 @@ const client = definition.factory((id) => {
 });
 assert.deepEqual(client.inject, ["slots", "locale", "layout", "configForms"]);
 
-function harness(initialValue = {}) {
+function harness(initialValue = {}, settingsTab = "plugins.tab") {
   const entries = new Map();
   const listeners = new Set();
   const mutations = [];
@@ -84,7 +84,8 @@ function harness(initialValue = {}) {
   };
 
   const slots = {
-    inject(_name, effect) {
+    inject(name, effect) {
+      if ((name === "plugins.tab" || name === "settings.plugins.tab") && name !== settingsTab) return () => {};
       const dispose = effect();
       let done = false;
       return () => {
@@ -158,8 +159,8 @@ const keys = (entries) => [...entries.keys()].sort(byCodeUnit);
 const ALL_KEYS = [
   "main:project-mcp",
   "plugins.bundle.config:dsh-workspace-mcp",
+  "plugins.tab:projectMcp",
   "settings.general.item:mcp-entries",
-  "settings.plugins.tab:projectMcp",
   "settings.section.icon:project-mcp",
   "settings.section:project-mcp",
   "sidebar.panellist:project-mcp"
@@ -169,10 +170,18 @@ const ALL_KEYS = [
   const h = harness();
   client.apply(h.ctx);
   assert.deepEqual(keys(h.entries), ALL_KEYS, "all entries default to visible, plus the General row");
-  assert.deepEqual(h.entries.get("settings.plugins.tab:projectMcp").options.label(), "t:tab");
+  assert.deepEqual(h.entries.get("plugins.tab:projectMcp").options.label(), "t:tab");
   assert.deepEqual(h.entries.get("main:project-mcp").options.key, "project-mcp");
   pass("apply registers three entries and both config rows by default");
 }
+
+{
+  const h = harness({}, "settings.plugins.tab");
+  client.apply(h.ctx);
+  assert.ok(h.entries.has("settings.plugins.tab:projectMcp"));
+  assert.ok(!h.entries.has("plugins.tab:projectMcp"));
+}
+
 
 {
   const h = harness();
@@ -247,7 +256,7 @@ const ALL_KEYS = [
   h.setValue({ settingsSection: false });
   assert.equal(h.entries.has("settings.section:project-mcp"), false);
   assert.equal(h.entries.has("settings.section.icon:project-mcp"), false);
-  assert.equal(h.entries.has("settings.plugins.tab:projectMcp"), true);
+  assert.equal(h.entries.has("plugins.tab:projectMcp"), true);
   h.setValue({ settingsSection: true });
   assert.ok(h.entries.has("settings.section:project-mcp") && h.entries.has("settings.section.icon:project-mcp"));
   pass("the settings section and its glyph are added and removed together");

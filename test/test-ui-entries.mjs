@@ -179,7 +179,7 @@ test("registrations carry the documented slots, keys, orders and inject faces", 
   );
   assert.equal(reg.settingsSection.label(), "t:panelLabel");
   assert.deepEqual([reg.settingsSectionIcon.name, reg.settingsSectionIcon.id], ["settings.section.icon", PANEL_ID]);
-  assert.deepEqual([reg.settingsTab.name, reg.settingsTab.id, reg.settingsTab.order], ["settings.plugins.tab", "projectMcp", 30]);
+  assert.deepEqual([reg.settingsTab.name, reg.settingsTab.id, reg.settingsTab.order], ["plugins.tab", "projectMcp", 30]);
   assert.equal(reg.settingsTab.label(), "t:tab");
   assert.deepEqual([reg.generalRow.name, reg.generalRow.id, reg.generalRow.order], ["settings.general.item", ENTRIES_ROW_ID, 12]);
   const face = reg.generalRow.inject();

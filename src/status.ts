@@ -24,6 +24,12 @@ export function schemaToolId(schema: any): string {
   return "";
 }
 
+/** Enumerate registered tools on DSH 0.3, with the former schema view for older adapters. */
+export function registeredToolSchemas(tools: any): readonly any[] {
+  const schemas = tools?.getAll?.() ?? tools?.schemas?.();
+  return Array.isArray(schemas) ? schemas : [];
+}
+
 /** 统计某 serverName 当前在全局工具层注册的工具数（前缀 mcp__<serverName>__）。 */
 export function mcpToolCount(ctx: any, serverName: string): number {
   return mcpToolBudgetStats(ctx, serverName).tools;
@@ -31,11 +37,8 @@ export function mcpToolCount(ctx: any, serverName: string): number {
 
 /** 某生效名下已注册工具的数量与描述/schema 字节（只读，不裁剪）。 */
 export function mcpToolBudgetStats(ctx: any, serverName: string): { tools: number; bytes: number } {
-  const toolsLayer = ctx?.tools;
-  if (toolsLayer === undefined || typeof toolsLayer.schemas !== "function") return { tools: 0, bytes: 0 };
   const prefix = `mcp__${serverName}__`;
-  const schemas = toolsLayer.schemas();
-  if (!Array.isArray(schemas)) return { tools: 0, bytes: 0 };
+  const schemas = registeredToolSchemas(ctx?.tools);
   let tools = 0;
   let bytes = 0;
   for (const schema of schemas) {

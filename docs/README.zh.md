@@ -4,14 +4,14 @@
 
 DSH Workspace MCP 从工作区配置加载 MCP 服务器，并按会话所属的工作区隔离工具。插件运行期间，已发现的工作区保持挂载，切换工作区时现有连接继续保留。
 
-需要 DeepSeek Harness `0.2` 系列，最低版本为 `0.2.2-rc.1`，以及 Git、Node.js 和 pnpm。[下载 DeepSeek Harness](https://www.deepseek.com/harness/)
+需要 DeepSeek Harness `0.2.2-rc.5` 或 `0.3.0-rc.5`，以及 Git、Node.js 和 pnpm。[下载 DeepSeek Harness](https://www.deepseek.com/harness/)
 
 ## 安装
 
 从 GitHub 安装。pnpm 下载源码，并一起构建装载器和 MCP 管理页。
 
 ```powershell
-dsh plugin --profile web add github:yangjh0127/dsh-workspace-mcp#main
+dsh plugin --profile web add github:yangjh0127/dsh-workspace-mcp#release/v0.13.0
 ```
 
 如果 pnpm 阻止构建，把报错中给出的完整键添加到对应 profile 的 `pnpm-workspace.yaml` 中的 `allowBuilds`，然后重试。
